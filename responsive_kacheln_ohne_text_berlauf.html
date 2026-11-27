@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#05140e" />
+  <title>Johannas green thumb</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #05140e;
+      --bg-mid: #0a261b;
+      --glass: rgba(15, 53, 38, 0.48);
+      --glass-hover: rgba(23, 76, 55, 0.65);
+      --border: rgba(252, 251, 247, 0.13);
+      --mint: #86efac;
+      --emerald: #22c55e;
+      --amber: #fcd34d;
+      --cream: #fcfbf7;
+      --cream-muted: rgba(245, 242, 233, 0.78);
+      --serif: 'Playfair Display', Georgia, serif;
+      --letter-font: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --script: 'Great Vibes', cursive;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--sans);
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 197, 94, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.13), transparent 50%),
+        radial-gradient(circle at 50% 88%, rgba(217, 119, 6, 0.09), transparent 50%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #061811 100%);
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at 50% 40%, #0d3123 0%, #05140e 75%);
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .splash-title {
+      font-family: var(--serif);
+      font-size: clamp(1.9rem, 6vw, 3.2rem);
+      font-weight: 700;
+      text-align: center;
+      min-height: 1.35em;
+      letter-spacing: -0.01em;
+    }
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 0.9em;
+      background: var(--mint);
+      margin-left: 4px;
+      vertical-align: middle;
+      animation: blink 0.75s step-end infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .splash-script {
+      font-family: var(--script);
+      font-size: clamp(2rem, 6vw, 3.1rem);
+      color: var(--mint);
+      margin-top: 0.35rem;
+      padding: 0 0.5rem;
+      clip-path: inset(0 100% 0 0);
+      opacity: 0;
+      transition: clip-path 1.4s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.3s ease;
+    }
+    .splash-script.reveal { clip-path: inset(0 0% 0 0); opacity: 1; }
+
+    .skip-btn {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--cream-muted);
+      font-size: 0.78rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .skip-btn:hover { background: rgba(255, 255, 255, 0.16); color: var(--cream); }
+
+    /* Birthday Letter Popup (27.–29. Nov 2026) */
+    #bday-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(3, 13, 9, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+    #bday-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+    .bday-card {
+      position: relative;
+      width: 100%;
+      max-width: 580px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 1.75rem 1.5rem 1.5rem;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(252, 211, 77, 0.14), transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(134, 239, 172, 0.14), transparent 50%),
+        linear-gradient(165deg, #0c2b1e 0%, #071912 100%);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 32px rgba(252, 211, 77, 0.1);
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bday-overlay.open .bday-card {
+      transform: translateY(0) scale(1);
+    }
+    .bday-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 26px;
+    }
+    .bday-spark {
+      position: absolute;
+      font-size: 1.05rem;
+      opacity: 0;
+      animation: bdayFloat 3.8s ease-in-out infinite;
+    }
+    @keyframes bdayFloat {
+      0% { transform: translateY(18px) scale(0.7) rotate(-8deg); opacity: 0; }
+      25% { opacity: 0.9; }
+      75% { opacity: 0.85; }
+      100% { transform: translateY(-34px) scale(1.15) rotate(12deg); opacity: 0; }
+    }
+    .bday-header {
+      text-align: center;
+      margin-bottom: 1.1rem;
+      position: relative;
+      z-index: 2;
+    }
+    .bday-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.32rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(252, 211, 77, 0.14);
+      border: 1px solid rgba(252, 211, 77, 0.38);
+      color: var(--amber);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+    }
+    .bday-heading {
+      font-family: var(--script);
+      font-size: clamp(2.1rem, 6vw, 2.75rem);
+      color: var(--mint);
+      line-height: 1.1;
+      text-shadow: 0 4px 18px rgba(134, 239, 172, 0.25);
+    }
+    .bday-letter-body {
+      position: relative;
+      z-index: 2;
+      font-family: var(--letter-font);
+      font-style: italic;
+      font-size: clamp(1.08rem, 3.3vw, 1.24rem);
+      line-height: 1.62;
+      color: #faf7ef;
+      background: rgba(252, 251, 247, 0.045);
+      border: 1px solid rgba(252, 251, 247, 0.11);
+      border-radius: 18px;
+      padding: 1.2rem 1.25rem;
+      white-space: pre-line;
+      min-height: 220px;
+    }
+    .letter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--amber);
+      margin-left: 2px;
+      vertical-align: middle;
+      animation: blink 0.7s step-end infinite;
+    }
+    .bday-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.1rem;
+    }
+    .bday-skip-write {
+      background: none;
+      border: none;
+      color: var(--cream-muted);
+      font-size: 0.78rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .bday-skip-write:hover { color: var(--cream); }
+    .bday-close-btn {
+      margin-left: auto;
+      padding: 0.65rem 1.25rem;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.28);
+      transition: transform 0.2s;
+    }
+    .bday-close-btn:hover { transform: translateY(-1px); }
+
+    /* Floating Gift Button on Home Screen */
+    .gift-fab {
+      position: fixed;
+      bottom: 1.15rem;
+      right: 1.15rem;
+      z-index: 30;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(252, 211, 77, 0.45);
+      background: linear-gradient(135deg, rgba(16, 56, 40, 0.92), rgba(7, 26, 18, 0.96));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--amber);
+      font-size: 1.35rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 16px rgba(252, 211, 77, 0.16);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .gift-fab.visible {
+      display: flex;
+    }
+    .gift-fab:hover {
+      transform: translateY(-2px) scale(1.06);
+      border-color: var(--amber);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(252, 211, 77, 0.28);
+    }
+    .gift-fab:active {
+      transform: scale(0.95);
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(5, 20, 14, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0.85rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 18px rgba(34, 197, 94, 0.25);
+    }
+    .brand-name { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; display: block; }
+    .brand-sub { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--mint); }
+    .signature-tag { font-family: var(--script); font-size: 1.35rem; color: var(--mint); opacity: 0.9; }
+
+    .back-btn {
+      display: none;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 12px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .back-btn.visible { display: inline-flex; }
+    .back-btn:hover { border-color: var(--mint); color: var(--mint); }
+
+    /* Layout & Views */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.5rem 1.1rem 2rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .view { display: none; flex-direction: column; flex: 1; animation: fadeUp 0.42s ease forwards; }
+    .view.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Home Hero & Main Cards */
+    .home-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding: 1rem 0; }
+    .hero { text-align: center; }
+    .hero h1 { font-family: var(--serif); font-size: clamp(1.85rem, 5vw, 2.6rem); line-height: 1.18; margin-bottom: 0.6rem; }
+    .hero p { color: var(--cream-muted); font-size: clamp(0.95rem, 2.5vw, 1.08rem); max-width: 440px; margin: 0 auto; }
+
+    /* Lightweight Startscreen Botanical Animation (Venus Flytrap, Pitcher Plant & Fly) */
+    .home-scene-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -0.6rem auto -0.4rem;
+      max-width: 420px;
+      width: 100%;
+      pointer-events: none;
+    }
+    .home-scene-svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      overflow: visible;
+    }
+    .monstera-bg-group {
+      opacity: 0.34;
+      transform-origin: 190px 122px;
+      animation: monsteraSlowGrow 18s ease-in-out infinite;
+    }
+    .monstera-leaf-left {
+      transform-origin: 185px 118px;
+      animation: monsteraLeafSwayL 7.5s ease-in-out infinite;
+    }
+    .monstera-leaf-center {
+      transform-origin: 190px 120px;
+      animation: monsteraLeafGrowCenter 18s ease-in-out infinite;
+    }
+    .monstera-leaf-right {
+      transform-origin: 195px 118px;
+      animation: monsteraLeafSwayR 8.2s ease-in-out infinite;
+    }
+    @keyframes monsteraSlowGrow {
+      0%, 100% { transform: scale(0.84) translateY(5px); }
+      55%, 78% { transform: scale(1.04) translateY(-1px); }
+    }
+    @keyframes monsteraLeafGrowCenter {
+      0%, 100% { transform: scale(0.88) rotate(-1deg); }
+      55%, 78% { transform: scale(1.06) rotate(1.5deg); }
+    }
+    @keyframes monsteraLeafSwayL {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes monsteraLeafSwayR {
+      0%, 100% { transform: rotate(1.8deg); }
+      50% { transform: rotate(-1.8deg); }
+    }
+    .pitcher-sway {
+      transform-origin: 265px 112px;
+      animation: pitcherSway 5.5s ease-in-out infinite;
+    }
+    .trap-sway {
+      transform-origin: 120px 118px;
+      animation: trapSway 4.8s ease-in-out infinite;
+    }
+    .trap-jaw-left {
+      transform-origin: 120px 84px;
+      animation: jawLeft 14s ease-in-out infinite;
+    }
+    .trap-jaw-right {
+      transform-origin: 120px 84px;
+      animation: jawRight 14s ease-in-out infinite;
+    }
+    .fly-flight-trap {
+      animation: flyToTrap 14s ease-in-out infinite;
+    }
+    .fly-flight-pitcher {
+      animation: flyToPitcher 14s ease-in-out infinite;
+    }
+    @keyframes pitcherSway {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes trapSway {
+      0%, 100% { transform: rotate(1.5deg); }
+      50% { transform: rotate(-2deg); }
+    }
+    /* First cycle (0% - 50%): Fly lands on trap, sits briefly, trap snaps shut & stays closed for ~3.5s */
+    @keyframes jawLeft {
+      0%, 15%, 45%, 100% { transform: rotate(0deg); }
+      18%, 41% { transform: rotate(30deg); }
+    }
+    @keyframes jawRight {
+      0%, 15%, 45%, 100% { transform: rotate(0deg); }
+      18%, 41% { transform: rotate(-30deg); }
+    }
+    @keyframes flyToTrap {
+      0% { transform: translate(235px, 24px) scale(0.95); opacity: 0; }
+      4% { opacity: 0.95; }
+      10% { transform: translate(120px, 66px) scale(1); opacity: 0.95; }
+      14.5% { transform: translate(120px, 70px) scale(0.95); opacity: 0.95; }
+      18% { transform: translate(120px, 75px) scale(0.65); opacity: 0.2; }
+      20%, 100% { transform: translate(120px, 75px) scale(0.6); opacity: 0; }
+    }
+    /* Second cycle (50% - 100%): Every second fly heads to the pitcher plant & squeezes into the opening */
+    @keyframes flyToPitcher {
+      0%, 50% { transform: translate(355px, 32px) scale(0.95); opacity: 0; }
+      56% { opacity: 0.95; }
+      68% { transform: translate(244px, 66px) scale(1, 1); opacity: 0.95; }
+      74% { transform: translate(244px, 76px) scale(0.92, 1.06); opacity: 0.95; }
+      81% { transform: translate(244px, 86px) scale(0.54, 1.24); opacity: 0.72; }
+      86% { transform: translate(244px, 95px) scale(0.32, 0.85); opacity: 0; }
+      100% { transform: translate(244px, 95px) scale(0.32, 0.85); opacity: 0; }
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.15rem;
+    }
+    .main-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 1.5rem;
+      text-align: left;
+      color: var(--cream);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 210px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s, background 0.3s;
+    }
+    .main-card:hover {
+      transform: translateY(-4px);
+      background: var(--glass-hover);
+      border-color: rgba(134, 239, 172, 0.45);
+    }
+    .main-card:active { transform: scale(0.98); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .card-badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+    }
+    .badge-amber { background: linear-gradient(135deg, #fde68a, #34d399); }
+    .badge-mint { background: linear-gradient(135deg, #86efac, #10b981); }
+    .badge-teal { background: linear-gradient(135deg, #5eead4, #0ea5e9); }
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(5, 20, 14, 0.65);
+      border: 1px solid var(--border);
+      color: var(--mint);
+    }
+    .pill-amber { color: var(--amber); }
+    .pill-teal { color: #5eead4; }
+
+    /* Clean Inspiration Image Frame */
+    .inspo-img-frame {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: rgba(5, 20, 14, 0.55);
+    }
+    .inspo-hero-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+    .inspo-caption {
+      font-size: 0.75rem;
+      color: var(--cream-muted);
+      padding: 0.5rem 0.85rem;
+      background: rgba(5, 20, 14, 0.78);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .card-body { margin-top: 1.35rem; }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.4rem; }
+    .card-title-row h2 { font-family: var(--serif); font-size: 1.35rem; }
+    .arrow-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+      transition: 0.25s;
+    }
+    .main-card:hover .arrow-circle { background: var(--mint); color: var(--bg-deep); }
+    .card-body p { font-size: 0.88rem; color: var(--cream-muted); line-height: 1.5; }
+
+    /* Subpage Shared Glass Panel */
+    .panel {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.25rem;
+    }
+
+    /* Nepenthes Guide */
+    .guide-header { margin-bottom: 1rem; }
+    .guide-header span { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--amber); font-weight: 700; }
+    .guide-header h2 { font-family: var(--serif); font-size: 1.65rem; margin: 0.2rem 0 0.35rem; }
+    .guide-header p { font-size: 0.86rem; color: var(--cream-muted); }
+
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .guide-tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    @media (min-width: 480px) {
+      .guide-tabs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.55rem;
+      }
+    }
+    @media (min-width: 720px) {
+      .guide-tabs-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+    }
+    .tab-btn {
+      padding: 0.7rem 0.65rem;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-width: 0;
+      max-width: 100%;
+      text-align: center;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      transition: 0.25s;
+    }
+    .guide-tab-btn {
+      flex-direction: column;
+      padding: 0.6rem 0.45rem;
+      border-radius: 13px;
+      font-size: 0.76rem;
+      gap: 0.25rem;
+      line-height: 1.2;
+    }
+    @media (min-width: 720px) {
+      .guide-tab-btn {
+        padding: 0.58rem 0.35rem;
+        font-size: 0.72rem;
+      }
+    }
+    .tab-btn:hover { border-color: var(--mint); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      border-color: var(--mint);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.22);
+    }
+
+    .detail-box { display: flex; flex-direction: column; gap: 1rem; animation: fadeUp 0.35s ease; }
+    .detail-title { font-family: var(--serif); font-size: 1.3rem; }
+    .detail-sub { font-size: 0.84rem; color: var(--mint); margin-top: 0.15rem; }
+    .summary-banner {
+      background: rgba(5, 20, 14, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: var(--cream-muted);
+    }
+    .dos-donts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.85rem; }
+    .dd-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.95rem;
+    }
+    .dd-card h4 { font-size: 0.86rem; margin-bottom: 0.55rem; display: flex; align-items: center; gap: 0.4rem; }
+    .dd-do h4 { color: var(--mint); }
+    .dd-dont h4 { color: #fda4af; }
+    .dd-card ul { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.83rem; color: var(--cream-muted); line-height: 1.45; }
+    .dd-card li::before { content: "• "; color: inherit; font-weight: bold; }
+    .dd-do { display: flex; flex-direction: column; }
+
+    /* Dezenter Umtopf-Tutorial Button & Panel */
+    .repot-btn {
+      align-self: flex-start;
+      margin-top: auto;
+      padding: 0.42rem 0.78rem;
+      border-radius: 10px;
+      border: 1px dashed rgba(134, 239, 172, 0.36);
+      background: rgba(134, 239, 172, 0.08);
+      color: var(--mint);
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: 0.2s;
+    }
+    .repot-btn:hover {
+      background: rgba(134, 239, 172, 0.16);
+      border-style: solid;
+      color: var(--cream);
+    }
+    .repot-tutorial-panel {
+      background: rgba(5, 20, 14, 0.62);
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      border-radius: 16px;
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      animation: fadeUp 0.25s ease;
+    }
+    .repot-tutorial-panel h4 {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      color: var(--mint);
+    }
+    .repot-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+      line-height: 1.48;
+    }
+    .repot-steps li strong {
+      color: var(--cream);
+    }
+
+    .ask-ai-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--cream-muted);
+    }
+    .ask-ai-btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 12px;
+      background: rgba(134, 239, 172, 0.16);
+      border: 1px solid rgba(134, 239, 172, 0.35);
+      color: var(--mint);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .ask-ai-btn:hover { background: var(--mint); color: var(--bg-deep); }
+
+    .inline-ref-btn {
+      display: inline;
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 600;
+      color: var(--mint);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+    .inline-ref-btn:hover { color: var(--cream); }
+
+    /* Interactive Watering Check Quiz */
+    .water-quiz {
+      background: rgba(5, 20, 14, 0.58);
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      border-radius: 18px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .wq-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .wq-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mint);
+    }
+    .wq-step {
+      font-size: 0.74rem;
+      color: var(--cream-muted);
+    }
+    .wq-question {
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      color: var(--cream);
+      line-height: 1.35;
+    }
+    .wq-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.55rem;
+    }
+    .wq-opt-btn {
+      padding: 0.75rem 0.9rem;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .wq-opt-btn:hover {
+      background: rgba(134, 239, 172, 0.16);
+      border-color: var(--mint);
+      transform: translateY(-1px);
+    }
+    .wq-result {
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      animation: fadeUp 0.25s ease;
+    }
+    .wq-res-now { background: rgba(34, 197, 94, 0.16); border-color: rgba(134, 239, 172, 0.45); }
+    .wq-res-soon { background: rgba(252, 211, 77, 0.13); border-color: rgba(252, 211, 77, 0.4); }
+    .wq-res-wait { background: rgba(56, 189, 248, 0.13); border-color: rgba(125, 211, 252, 0.38); }
+    .wq-result h4 { font-size: 0.96rem; color: var(--cream); }
+    .wq-result p { font-size: 0.83rem; color: var(--cream-muted); line-height: 1.48; }
+    .wq-restart {
+      align-self: flex-start;
+      margin-top: 0.25rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .wq-restart:hover { border-color: var(--mint); color: var(--mint); }
+
+    /* Interactive Water Types Tool */
+    .water-tool-panel {
+      background: rgba(5, 20, 14, 0.58);
+      border: 1px solid rgba(134, 239, 172, 0.28);
+      border-radius: 18px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .wt-header-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mint);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 0.45rem;
+    }
+    .wt-plant-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .wt-plant-btn {
+      background: rgba(134, 239, 172, 0.14);
+      border: 1px solid rgba(134, 239, 172, 0.36);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .wt-plant-btn:hover {
+      border-color: var(--mint);
+      background: rgba(134, 239, 172, 0.24);
+    }
+    .wt-plant-btn.active {
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      border-color: var(--mint);
+    }
+    .wt-plant-result {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--cream-muted);
+      animation: fadeUp 0.25s ease;
+    }
+    .wt-plant-result strong {
+      color: var(--mint);
+    }
+    .wt-types-banner {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .wt-types-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+      line-height: 1.45;
+    }
+    .wt-type-item {
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      background: rgba(5, 20, 14, 0.5);
+      border: 1px solid rgba(252, 251, 247, 0.08);
+    }
+    .wt-type-item strong {
+      color: var(--cream);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .wt-toggle-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 12px;
+      border: 1px dashed rgba(134, 239, 172, 0.42);
+      background: rgba(134, 239, 172, 0.08);
+      color: var(--mint);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.35rem;
+    }
+    .wt-toggle-trigger:hover {
+      background: rgba(134, 239, 172, 0.18);
+      border-style: solid;
+      color: var(--cream);
+    }
+
+    /* PlantLLM Chat */
+    .chat-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
+    .chat-top h2 { font-family: var(--serif); font-size: 1.35rem; display: flex; align-items: center; gap: 0.5rem; }
+    .online-dot { font-family: var(--sans); font-size: 0.68rem; padding: 0.18rem 0.55rem; border-radius: 999px; background: rgba(134, 239, 172, 0.18); color: var(--mint); border: 1px solid rgba(134, 239, 172, 0.3); }
+    .reset-btn { background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--cream-muted); border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.78rem; cursor: pointer; }
+    .reset-btn:hover { color: var(--cream); border-color: var(--mint); }
+
+    .chips-row { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.65rem; margin-bottom: 0.5rem; scrollbar-width: none; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .plant-bar-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mint);
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+    .plant-chip {
+      flex-shrink: 0;
+      background: rgba(134, 239, 172, 0.14);
+      border: 1px solid rgba(134, 239, 172, 0.36);
+      color: var(--cream);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .plant-chip:hover {
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      border-color: var(--mint);
+    }
+    .chip {
+      flex-shrink: 0;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      color: var(--cream);
+      font-size: 0.78rem;
+      padding: 0.48rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .chip:hover { border-color: var(--mint); color: var(--mint); }
+
+    .chat-box {
+      flex: 1;
+      min-height: 310px;
+      max-height: 52vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .msg { max-width: 88%; padding: 0.8rem 1rem; border-radius: 18px; font-size: 0.88rem; line-height: 1.52; animation: fadeUp 0.25s ease; }
+    .msg-bot { align-self: flex-start; background: rgba(5, 20, 14, 0.72); border: 1px solid var(--border); border-top-left-radius: 4px; }
+    .msg-user { align-self: flex-end; background: linear-gradient(135deg, var(--mint), var(--emerald)); color: var(--bg-deep); font-weight: 500; border-top-right-radius: 4px; }
+    .msg strong { color: var(--mint); }
+    .msg-user strong { color: var(--bg-deep); }
+
+    .chat-form { display: flex; gap: 0.5rem; padding: 0.45rem; border-radius: 16px; }
+    .chat-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      padding: 0.55rem 0.75rem;
+      outline: none;
+    }
+    .chat-form input::placeholder { color: rgba(245, 242, 233, 0.45); }
+    .send-btn {
+      padding: 0.6rem 1.1rem;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--mint), var(--emerald));
+      color: var(--bg-deep);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    footer { text-align: center; padding: 0.9rem; font-size: 0.72rem; color: rgba(245, 242, 233, 0.45); }
+  </style>
+</head>
+<body>
+
+  <!-- 1. STARTANIMATION (SPLASH SCREEN) -->
+  <div id="splash">
+    <div class="splash-title"><span id="type-target"></span><span id="type-cursor" class="cursor"></span></div>
+    <div id="script-target" class="splash-script">by S.R.-Designs</div>
+    <button class="skip-btn" onclick="closeSplash()">Überspringen ›</button>
+  </div>
+
+  <!-- 1B. GEBURTSTAGSBRIEF POPUP (27.–29. NOVEMBER 2026) -->
+  <div id="bday-overlay" role="dialog" aria-modal="true" aria-labelledby="bday-title">
+    <div class="bday-card">
+      <div class="bday-sparkles" aria-hidden="true">
+        <span class="bday-spark" style="left:8%; top:18%; animation-delay:0s;">✨</span>
+        <span class="bday-spark" style="left:88%; top:16%; animation-delay:0.7s;">🎉</span>
+        <span class="bday-spark" style="left:16%; top:78%; animation-delay:1.4s;">🌿</span>
+        <span class="bday-spark" style="left:84%; top:72%; animation-delay:2.1s;">🎂</span>
+        <span class="bday-spark" style="left:50%; top:10%; animation-delay:2.8s;">✨</span>
+      </div>
+      <div class="bday-header">
+        <span class="bday-badge">🎂 Happy Birthday Johanna</span>
+        <h2 id="bday-title" class="bday-heading">Alles Gute zum Geburtstag!</h2>
+      </div>
+      <div class="bday-letter-body"><span id="bday-letter-text"></span><span id="bday-letter-cursor" class="letter-cursor"></span></div>
+      <div class="bday-actions">
+        <button id="bday-instant-btn" type="button" class="bday-skip-write" onclick="finishBirthdayLetterInstant()">Sofort komplett anzeigen</button>
+        <button type="button" class="bday-close-btn" onclick="closeBirthdayPopup()">Auf in deine App 🌿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <button class="brand" onclick="showView('home')">
+        <span class="brand-icon">🌿</span>
+        <span>
+          <span class="brand-name">Johannas green thumb</span>
+          <span class="brand-sub">Botanisches Studio</span>
+        </span>
+      </button>
+      <span id="header-sig" class="signature-tag">by S.R.-Designs</span>
+      <button id="back-btn" class="back-btn" onclick="showView('home')">← Startseite</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 2. STARTSEITE -->
+    <section id="view-home" class="view active">
+      <div class="home-wrap">
+        <div class="hero">
+          <h1>Grüner Daumen für Einsteiger</h1>
+          <p>Nie wieder kaputte Kakteen und mollige Monsterae</p>
+        </div>
+
+        <div class="home-scene-wrap" aria-hidden="true">
+          <svg class="home-scene-svg" viewBox="0 0 380 132" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Detailliertes Monstera-Blatt nach Vorlage (abgerundete Lappen + echte ovale Fenestrationen) -->
+              <g id="monstera-leaf-unit">
+                <path fill="#15803d" stroke="#86efac" stroke-width="1.35" stroke-linejoin="round" fill-rule="evenodd"
+                  d="M 0,-42
+                     C -6,-54 -25,-52 -33,-36
+                     C -37,-28 -36,-21 -33,-18
+                     C -26,-16 -18,-17 -16,-14
+                     C -15,-11 -26,-11 -35,-12
+                     C -38,-4 -37,4 -33,9
+                     C -25,10 -16,9 -15,12
+                     C -14,15 -24,16 -31,15
+                     C -29,24 -25,31 -20,35
+                     C -14,34 -9,30 -8,32
+                     C -7,34 -12,38 -15,40
+                     C -9,47 -3,50 0,54
+                     C 3,50 9,47 15,40
+                     C 12,38 7,34 8,32
+                     C 9,30 14,34 20,35
+                     C 25,31 29,24 31,15
+                     C 24,16 14,15 15,12
+                     C 16,9 25,10 33,9
+                     C 37,4 38,-4 35,-12
+                     C 26,-11 15,-11 16,-14
+                     C 18,-17 26,-16 33,-18
+                     C 36,-21 37,-28 33,-36
+                     C 25,-52 6,-54 0,-42 Z
+                     M -11,-27 A 4.2,3.2 0 1,0 -2.6,-27 A 4.2,3.2 0 1,0 -11,-27 Z
+                     M 3.2,-26 A 3.8,2.9 0 1,0 10.8,-26 A 3.8,2.9 0 1,0 3.2,-26 Z
+                     M -12,-11 A 4.6,3.4 0 1,0 -2.8,-11 A 4.6,3.4 0 1,0 -12,-11 Z
+                     M 3.5,-10 A 4.2,3.2 0 1,0 11.9,-10 A 4.2,3.2 0 1,0 3.5,-10 Z
+                     M -10,5 A 3.8,2.8 0 1,0 -2.4,5 A 3.8,2.8 0 1,0 -10,5 Z
+                     M 3.2,6 A 3.6,2.7 0 1,0 10.4,6 A 3.6,2.7 0 1,0 3.2,6 Z" />
+                <!-- Feine Blattadern wie auf der Vorlage -->
+                <path d="M 0,-41 L 0,50
+                         M 0,-36 Q -14,-41 -24,-33
+                         M 0,-36 Q 14,-41 24,-33
+                         M 0,-21 Q -16,-22 -28,-19
+                         M 0,-21 Q 16,-22 28,-19
+                         M 0,-3 Q -15,-2 -27,1
+                         M 0,-3 Q 15,-2 27,1
+                         M 0,16 Q -12,19 -21,23
+                         M 0,16 Q 12,19 21,23"
+                      fill="none" stroke="#86efac" stroke-width="1.15" stroke-linecap="round" opacity="0.85" />
+              </g>
+            </defs>
+
+            <!-- Soft ground glow -->
+            <ellipse cx="190" cy="122" rx="135" ry="7" fill="rgba(134, 239, 172, 0.14)" />
+
+            <!-- Background Monstera (dezent hinter den Karnivoren, langsam wachsend) -->
+            <g class="monstera-bg-group">
+              <!-- Linkes Monstera-Blatt -->
+              <g class="monstera-leaf-left">
+                <path d="M 186,120 Q 170,92 150,68" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" />
+                <use href="#monstera-leaf-unit" transform="translate(148, 66) rotate(-26) scale(0.56)" />
+              </g>
+              <!-- Rechtes Monstera-Blatt -->
+              <g class="monstera-leaf-right">
+                <path d="M 194,120 Q 210,94 230,72" fill="none" stroke="#4ade80" stroke-width="2.6" stroke-linecap="round" />
+                <use href="#monstera-leaf-unit" transform="translate(232, 70) rotate(28) scale(0.54)" />
+              </g>
+              <!-- Mittleres, langsam wachsendes Monstera-Blatt -->
+              <g class="monstera-leaf-center">
+                <path d="M 190,121 Q 189,84 190,48" fill="none" stroke="#4ade80" stroke-width="3" stroke-linecap="round" />
+                <use href="#monstera-leaf-unit" transform="translate(190, 44) rotate(2) scale(0.68)" />
+              </g>
+            </g>
+
+            <!-- Venus Flytrap (left) -->
+            <g class="trap-sway">
+              <path d="M106,120 Q108,98 120,84" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round" />
+              <g class="trap-jaw-left">
+                <path d="M120,84 Q96,68 88,52 Q104,54 120,84 Z" fill="#22c55e" stroke="#86efac" stroke-width="1.2" />
+                <path d="M96,58 L91,48 M104,63 L100,52 M112,70 L109,58" stroke="#bbf7d0" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+              <g class="trap-jaw-right">
+                <path d="M120,84 Q144,68 152,52 Q136,54 120,84 Z" fill="#16a34a" stroke="#86efac" stroke-width="1.2" />
+                <path d="M144,58 L149,48 M136,63 L140,52 M128,70 L131,58" stroke="#bbf7d0" stroke-width="1.3" stroke-linecap="round" />
+              </g>
+              <ellipse cx="104" cy="120" rx="22" ry="6" fill="#0f3526" stroke="rgba(134,239,172,0.25)" />
+            </g>
+
+            <!-- Pitcher Plant / Kannenpflanze (right) -->
+            <g class="pitcher-sway">
+              <path d="M276,120 Q274,94 264,74" fill="none" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M264,74 Q248,66 232,74 Q248,80 264,74 Z" fill="#4ade80" />
+              <path d="M244,74 Q242,88 244,96" fill="none" stroke="#86efac" stroke-width="2" />
+              <path d="M234,94 Q229,112 244,118 Q259,112 254,94 Z" fill="#22c55e" stroke="#86efac" stroke-width="1.2" />
+              <ellipse cx="244" cy="94" rx="10" ry="3.6" fill="#f87171" stroke="#fecaca" stroke-width="0.9" />
+              <path d="M234,94 Q238,85 246,87 Q244,92 234,94 Z" fill="#4ade80" />
+              <ellipse cx="276" cy="120" rx="22" ry="6" fill="#0f3526" stroke="rgba(134,239,172,0.25)" />
+            </g>
+
+            <!-- Incoming Fly #1 (Venus Flytrap) -->
+            <g class="fly-flight-trap">
+              <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill="#1f2937" stroke="#9ca3af" stroke-width="0.8" />
+              <ellipse cx="-1" cy="-4.5" rx="4.5" ry="2.3" transform="rotate(-22 -1 -4.5)" fill="rgba(255,255,255,0.65)" />
+              <ellipse cx="2" cy="-4.5" rx="4" ry="2.1" transform="rotate(20 2 -4.5)" fill="rgba(255,255,255,0.55)" />
+            </g>
+
+            <!-- Incoming Fly #2 (Pitcher Plant squeeze) -->
+            <g class="fly-flight-pitcher">
+              <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill="#1f2937" stroke="#9ca3af" stroke-width="0.8" />
+              <ellipse cx="-1" cy="-4.5" rx="4.5" ry="2.3" transform="rotate(-22 -1 -4.5)" fill="rgba(255,255,255,0.65)" />
+              <ellipse cx="2" cy="-4.5" rx="4" ry="2.1" transform="rotate(20 2 -4.5)" fill="rgba(255,255,255,0.55)" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="cards-grid">
+          <!-- Button 1: Deine Kannenpflanze – Anleitung -->
+          <button class="main-card" onclick="showView('guide')">
+            <div class="card-top">
+              <div class="card-badge-icon badge-amber">🪴</div>
+              <span class="pill pill-amber">Nepenthes Guide</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2>Deine Kannenpflanze – Anleitung</h2>
+                <span class="arrow-circle">→</span>
+              </div>
+              <p>Alles zu Gießen, Licht, Luftfeuchtigkeit &amp; Fütterung</p>
+            </div>
+          </button>
+
+          <!-- Button 2: PlantLLM -->
+          <button class="main-card" onclick="showView('llm')">
+            <div class="card-top">
+              <div class="card-badge-icon badge-mint">✨</div>
+              <span class="pill">Gemini KI</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2>PlantLLM</h2>
+                <span class="arrow-circle">→</span>
+              </div>
+              <p>Frag die Pflanzen-KI – zu egal welcher Pflanze</p>
+            </div>
+          </button>
+
+          <!-- Button 3: Inspirationen und Allgemeines -->
+          <button class="main-card" onclick="showView('inspo')">
+            <div class="card-top">
+              <div class="card-badge-icon badge-teal">🏡</div>
+              <span class="pill pill-teal">Ideen &amp; Allgemeines</span>
+            </div>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2>Inspirationen und Allgemeines</h2>
+                <span class="arrow-circle">→</span>
+              </div>
+              <p>Lockere Ideen für Aufhängung, Töpfe, grüne Ecken &amp; praktische Tipps</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kleines rundes Geschenk-Icon unten rechts -->
+      <button id="gift-fab" class="gift-fab" type="button" aria-label="Geburtstagsbrief öffnen" title="Geburtstagsbrief öffnen" onclick="openBirthdayLetter()">🎁</button>
+    </section>
+
+    <!-- 3. UNTERSEITE 1: KANNENPFLANZE ANLEITUNG -->
+    <section id="view-guide" class="view">
+      <div class="panel guide-header">
+        <span>Nepenthes Pflege-Guide</span>
+        <h2>Die Kannenpflanze</h2>
+        <p>Wähle eine Kategorie für die wichtigsten Do's &amp; Don'ts</p>
+      </div>
+
+      <div id="guide-tabs" class="guide-tabs-grid"></div>
+      <div id="guide-detail" class="panel"></div>
+    </section>
+
+    <!-- 4. UNTERSEITE 2: INSPIRATIONEN UND ALLGEMEINES -->
+    <section id="view-inspo" class="view">
+      <div class="panel guide-header">
+        <span style="color:#5eead4;">Ideen &amp; Allgemeines</span>
+        <h2>Inspirationen und Allgemeines</h2>
+        <p>Eine kleine Sammlung an Gedanken, Tipps und Möglichkeiten, wie deine Pflanzen ein schönes Plätzchen finden können.</p>
+      </div>
+
+      <div id="inspo-tabs" class="tabs-grid"></div>
+      <div id="inspo-detail" class="panel"></div>
+    </section>
+
+    <!-- 5. UNTERSEITE 3: PLANTLLM -->
+    <section id="view-llm" class="view">
+      <div class="panel chat-top">
+        <div>
+          <h2>✨ PlantLLM <span class="online-dot">Online</span></h2>
+          <p style="font-size:0.8rem;color:var(--cream-muted);margin-top:0.15rem;">Dein persönlicher Pflanzen-Assistent</p>
+        </div>
+        <button class="reset-btn" onclick="resetChat()">↻ Neu</button>
+      </div>
+
+      <span class="plant-bar-label">🌿 Aus deinen Pflanzen auswählen</span>
+      <div class="chips-row">
+        <button class="plant-chip" onclick="sendPrompt('Wie pflege ich meine Kannenpflanze (Nepenthes x ventrata) am besten – vor allem bei Licht, Gießen und Luftfeuchtigkeit?')">🪴 Kannenpflanze</button>
+        <button class="plant-chip" onclick="sendPrompt('Wie pflege ich meinen Chinesischen Geldbaum (Pilea peperomioides) richtig, damit er schön buschig bleibt?')">🪙 Chin. Geldbaum</button>
+        <button class="plant-chip" onclick="sendPrompt('Worauf muss ich bei meiner Monstera deliciosa achten, damit sie gesund wächst und schöne geschlitzte Blätter bekommt?')">🌿 Monstera deliciosa</button>
+        <button class="plant-chip" onclick="sendPrompt('Wie pflege ich meinen Philodendron Pink Princess, damit er seine rosa Panaschierung behält?')">🩷 Philodendron Pink Princess</button>
+      </div>
+
+      <div class="chips-row">
+        <button class="chip" onclick="sendPrompt('Warum wird meine Monstera gelb?')">🍂 Warum wird meine Monstera gelb?</button>
+        <button class="chip" onclick="sendPrompt('Wie gieße ich meinen Chinesischen Geldbaum richtig?')">💧 Gießen beim Geldbaum?</button>
+        <button class="chip" onclick="sendPrompt('Warum verliert meine Pink Princess ihre rosa Flecken?')">🌸 Pink Princess verliert Rosa?</button>
+        <button class="chip" onclick="sendPrompt('Warum trocknen die Kannen meiner Nepenthes ein?')">🪴 Braune Kannen bei Nepenthes?</button>
+      </div>
+
+      <div id="chat-box" class="panel chat-box">
+        <div class="msg msg-bot">
+          Hallo Johanna! 🌿 Ich bin <strong>PlantLLM</strong>. Tippe oben direkt auf eine deiner Pflanzen (<strong>Kannenpflanze</strong>, <strong>Chin. Geldbaum</strong>, <strong>Monstera deliciosa</strong> oder <strong>Philodendron Pink Princess</strong>) oder stell mir deine eigene Frage!
+        </div>
+      </div>
+
+      <form class="panel chat-form" onsubmit="handleForm(event)">
+        <input id="chat-input" type="text" placeholder="Schreibe deine Pflanzenfrage..." autocomplete="off" />
+        <button id="send-btn" class="send-btn" type="submit">Fragen</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>Johannas green thumb • by S.R.-Designs</footer>
+
+  <script>
+    // --- SPLASH SCREEN TYPEWRITER & REVEAL ---
+    const titleText = 'Johannas green thumb';
+    let idx = 0;
+    let splashClosed = false;
+
+    const BIRTHDAY_LETTER_TEXT = `Liebe Johanna,
+
+Im botanischen Garten Berlin (damals noch mit dem Kulturpass gezahlt — lang ist's her), habe ich herausgefunden, dass du Fleischfressende Pflanzen mindestens genauso cool findest wie ich. Geduldig habe ich gewartet, bis es endlich Sinn macht dir was lebendes zu schenken, nämlich jetzt, wo du final umgezogen bist. Die wohlberühmteste Fleischfressende Pflanzen, die Venusfliegenfalle, ist leider gänzlich ungeeignet als reine Zimmerpflanze, deswegen habe ich mich für diese Kannenpflanze, frisch aus Holland importiert, entschieden. Optisch toppt sie ja vielleicht sogar eine Venusfliegenfalle :)
+
+Nicht zuletzt durch Serafin, bin ich auf den Trend mit dem Vibecoden (du sagst einer LLM, was sie für dich programmieren soll) gekommen. Ich hatte viel Spaß beim Erstellen deiner Webapp und hoffe, dass sie dir nicht nur Freude bereitet, sondern vielleicht auch wirklich hilft, dass deine Pflanzen in München länger halten. 
+
+Jetzt soll der Brief dich nicht länger aufhalten! Viel Spaß und auf eine gute gemeinsame Jagd!
+
+Dein Simon <3
+
+PS: Wünsche und Anregungen zur Webapp immer gerne an mich!`;
+
+    let bdayTimer = null;
+    let bdayIndex = 0;
+    let bdayFinished = false;
+
+    function isBirthdayWindowActive() {
+      const now = new Date();
+      return now.getFullYear() === 2026 && now.getMonth() === 10 && now.getDate() >= 27 && now.getDate() <= 29;
+    }
+
+    function updateGiftButtonVisibility() {
+      const giftBtn = document.getElementById('gift-fab');
+      if (!giftBtn) return;
+      const homeActive = document.getElementById('view-home')?.classList.contains('active');
+      if (homeActive) {
+        giftBtn.classList.add('visible');
+      } else {
+        giftBtn.classList.remove('visible');
+      }
+    }
+
+    function openBirthdayLetter() {
+      const overlay = document.getElementById('bday-overlay');
+      const textEl = document.getElementById('bday-letter-text');
+      const cursorEl = document.getElementById('bday-letter-cursor');
+      const instantBtn = document.getElementById('bday-instant-btn');
+      if (!overlay || !textEl) return;
+
+      if (bdayTimer) clearTimeout(bdayTimer);
+      if (cursorEl) cursorEl.style.display = 'inline-block';
+      if (instantBtn) instantBtn.style.display = 'inline';
+
+      overlay.style.display = 'flex';
+      requestAnimationFrame(() => overlay.classList.add('open'));
+
+      bdayIndex = 0;
+      bdayFinished = false;
+      textEl.textContent = '';
+
+      function writeNextChunk() {
+        if (bdayFinished) return;
+        if (bdayIndex < BIRTHDAY_LETTER_TEXT.length) {
+          const ch = BIRTHDAY_LETTER_TEXT[bdayIndex++];
+          textEl.textContent += ch;
+          const card = overlay.querySelector('.bday-card');
+          if (card) card.scrollTop = card.scrollHeight;
+          const delay = ch === '\n' ? 210 : (ch === '.' || ch === '!' || ch === '?' ? 140 : 34);
+          bdayTimer = setTimeout(writeNextChunk, delay);
+        } else {
+          finishBirthdayLetterInstant();
+        }
+      }
+      bdayTimer = setTimeout(writeNextChunk, 450);
+    }
+
+    function openBirthdayPopupIfActive() {
+      if (!isBirthdayWindowActive()) return;
+      openBirthdayLetter();
+    }
+
+    function finishBirthdayLetterInstant() {
+      bdayFinished = true;
+      if (bdayTimer) clearTimeout(bdayTimer);
+      const textEl = document.getElementById('bday-letter-text');
+      const cursorEl = document.getElementById('bday-letter-cursor');
+      const instantBtn = document.getElementById('bday-instant-btn');
+      if (textEl) textEl.textContent = BIRTHDAY_LETTER_TEXT;
+      if (cursorEl) cursorEl.style.display = 'none';
+      if (instantBtn) instantBtn.style.display = 'none';
+    }
+
+    function closeBirthdayPopup() {
+      finishBirthdayLetterInstant();
+      const overlay = document.getElementById('bday-overlay');
+      if (!overlay) return;
+      overlay.classList.remove('open');
+      setTimeout(() => { overlay.style.display = 'none'; }, 550);
+    }
+
+    function closeSplash() {
+      if (splashClosed) return;
+      splashClosed = true;
+      const el = document.getElementById('splash');
+      el.classList.add('hide');
+      setTimeout(() => {
+        el.remove();
+        openBirthdayPopupIfActive();
+      }, 650);
+    }
+
+    function runSplash() {
+      const target = document.getElementById('type-target');
+      const cursor = document.getElementById('type-cursor');
+      const script = document.getElementById('script-target');
+
+      function typeStep() {
+        if (splashClosed) return;
+        if (idx < titleText.length) {
+          target.textContent += titleText[idx++];
+          setTimeout(typeStep, 75);
+        } else {
+          setTimeout(() => {
+            if (cursor) cursor.style.display = 'none';
+            if (script) script.classList.add('reveal');
+          }, 180);
+          setTimeout(closeSplash, 2300);
+        }
+      }
+      setTimeout(typeStep, 220);
+    }
+
+    // --- NAVIGATION ---
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+
+      const backBtn = document.getElementById('back-btn');
+      const sig = document.getElementById('header-sig');
+      if (name === 'home') {
+        backBtn.classList.remove('visible');
+        sig.style.display = 'inline';
+      } else {
+        backBtn.classList.add('visible');
+        sig.style.display = 'none';
+      }
+      updateGiftButtonVisibility();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- KANNENPFLANZE GUIDE DATA ---
+    const categories = [
+      {
+        id: 'shortlist',
+        tab: '⚡ Shortlist',
+        title: 'Shortlist: Was du aktiv tun musst',
+        sub: 'Das Wichtigste auf einen Blick',
+        summary: 'Kurz gesagt: Kannenpflanzen brauchen kaum Arbeit. Wenn diese wenigen Punkte passen, läuft der Rest fast von allein.',
+        dos: [
+          'Alle 4–7 Tage gießen (nur mit destilliertem Wasser oder Regenwasser, sobald die oberste Schicht leicht antrocknet)',
+          'Restwasser abgießen (überschüssiges Wasser im Übertopf nach ein paar Minuten wegschütten)',
+          'Hell stellen oder Pflanzenlampe tagsüber nutzen',
+          'Ab und zu einsprühen (mit der Sprühflasche und kalkfreiem Wasser leicht benebeln)',
+          'Vertrocknete Kannen abschneiden (nur wenn eine Kanne komplett braun und trocken ist)'
+        ],
+        donts: [
+          'Kein Leitungswasser & keinen Dünger verwenden',
+          'Nicht dauerhaft im Wasser stehen lassen (keine Staunässe)',
+          'Nicht aktiv füttern nötig (Licht reicht völlig; max. 1 winzige Fliege alle paar Wochen)'
+        ],
+        prompt: 'Kannst du mir die wichtigsten täglichen und wöchentlichen Aufgaben für meine Kannenpflanze ganz kurz zusammenfassen?'
+      },
+      {
+        id: 'water',
+        tab: '💧 Gießen & Wasser',
+        title: 'Gießen & Wasserqualität',
+        sub: 'Kalkfreies Wasser ohne Staunässe ist das A und O',
+        summary: 'Kannenpflanzen (Nepenthes) stammen aus nährstoffarmen Tropenböden und vertragen keinen Kalk oder gelöste Salze im Leitungswasser.',
+        dos: [
+          'Ausschließlich Regenwasser, destilliertes Wasser oder Osmosewasser nutzen',
+          'Substrat gleichmäßig feucht halten (wie ein ausgedrückter Schwamm)',
+          'Überschüssiges Wasser im Übertopf nach 15 Minuten abgießen'
+        ],
+        donts: [
+          'Niemals dauerhaft im Wasser-Anstau stehen lassen (Wurzelfäule!)',
+          'Kein hartes Leitungswasser verwenden – es lässt die Wurzeln absterben',
+          'Den Wurzelballen niemals komplett austrocknen lassen'
+        ],
+        prompt: 'Wie erkenne ich bei meiner Kannenpflanze genau, wann sie wieder gegossen werden muss?'
+      },
+      {
+        id: 'light',
+        tab: '☀️ Licht & Standort',
+        title: 'Licht & perfekter Standort',
+        sub: 'Viel Helligkeit lässt neue Kannen wachsen',
+        summary: 'Bildet deine Kannenpflanze nur Blätter, aber keine Kannen? Fast immer fehlt ihr ein etwas hellerer Platz.',
+        dos: [
+          'Dein Nordfenster kompensieren mit der Tageslichtlampe (mehr dazu unter <button type="button" class="inline-ref-btn" onclick="openInspoCategory(\'tools\')">Inspirationen &amp; Allgemeines → Pflege-Helfer</button>)',
+          'Ideal als Hängeampel, damit die Kannen frei nach unten baumeln können',
+          'Ganzjährig warme Zimmertemperaturen (18–26 °C), keine kalte Winterruhe nötig'
+        ],
+        donts: [
+          'Keine pralle, ungefilterte Mittagssonne im Hochsommer (Sonnenbrand)',
+          'Nicht in eine dunkle Zimmerecke stellen',
+          'Kalte Zugluft direkt am gekippten Winterfenster vermeiden'
+        ],
+        prompt: 'Meine Kannenpflanze wächst gut, bildet aber keine neuen Kannen. Was kann ich am Standort ändern?'
+      },
+      {
+        id: 'humidity',
+        tab: '💨 Luftfeuchtigkeit',
+        title: 'Luftfeuchtigkeit & Klima',
+        sub: 'Warum Kannen eintrocknen und wie du vorbeugst',
+        summary: 'Im Winter sinkt die Luftfeuchtigkeit durch Heizungsluft oft stark ab – dann stoppt die Kannenbildung oder alte Kannen trocknen schneller ein.',
+        dos: [
+          'Blätter und Rankenspitzen regelmäßig mit einer Sprühflasche und kalkfreiem Wasser einsprühen',
+          'Die Werte aus dem Hygrometer für das Raumklima grob im Blick behalten',
+          'Pflanze in Gruppen mit anderen Zimmerpflanzen stellen (Mikroklima) oder einen Untersetzer mit feuchtem Blähton ohne Wasserkontakt nutzen'
+        ],
+        donts: [
+          'Nicht direkt über eine voll aufgedrehte Heizung stellen oder hängen',
+          'Nicht mit kalkhaltigem Leitungswasser in einer Sprühflasche sprühen (hinterlässt weiße Flecken)',
+          'Nach einem Standortwechsel nicht erschrecken: Eingewöhnung dauert 2–4 Wochen'
+        ],
+        prompt: 'Wie erhöhe ich im Winter die Luftfeuchtigkeit für meine Kannenpflanze im Wohnzimmer am einfachsten?'
+      },
+      {
+        id: 'soil',
+        tab: '🌱 Substrat & Umtopfen',
+        title: 'Substrat & Umtopfen',
+        sub: 'Luftig, sauer und absolut nährstoffarm',
+        summary: 'Die feinen Wurzeln brauchen viel Sauerstoff. Normale Blumenerde ist für Kannenpflanzen durch den enthaltenen Dünger ungeeignet – für den Start hast du die Karnivorenerde direkt dabei.',
+        dos: [
+          'Deine Karnivorenerde verwenden, da sie nährstoffarm und auf fleischfressende Pflanzen abgestimmt ist',
+          'Beim späteren Umtopfen auf ein luftiges Substrat achten und bei Bedarf einen passenden Topf extra besorgen',
+          'Nur alle 2–3 Jahre im Frühjahr in einen leicht größeren Topf umsetzen'
+        ],
+        donts: [
+          'Niemals normale Blumenerde oder Kompost verwenden',
+          'Keinen normalen Flüssigdünger oder Düngestäbchen in deine Karnivorenerde geben',
+          'Substrat beim Eintopfen nicht zu fest andrücken'
+        ],
+        prompt: 'Wann und wie setze ich meine Kannenpflanze mit meiner Karnivorenerde richtig ein oder um?'
+      },
+      {
+        id: 'feeding',
+        tab: '🪰 Fütterung & Pflege',
+        title: 'Fütterung & Kannenpflege',
+        sub: 'Selbstversorger ohne Extra-Aufwand',
+        summary: 'Kannenpflanzen gewinnen ihre Energie aus Sonnenlicht. Insekten sind nur ein kleiner Zusatz-Dünger.',
+        dos: [
+          'Komplett braune, vertrocknete Kannen einfach am Blattansatz abschneiden',
+          'Halb-braune Kannen noch dranlassen, solange unten noch Flüssigkeit steht',
+          'Optional alle 4 Wochen 1 kleine Fliege/Mücke in eine gefüllte Kanne geben'
+        ],
+        donts: [
+          'Niemals Wurst, Käse, Fleisch oder große Käfer verfüttern (Schimmelgefahr!)',
+          'Die natürliche Verdauungsflüssigkeit in neuen Kannen nicht auskippen',
+          'Nicht jede Kanne füttern – Überfütterung lässt die Kanne absterben'
+        ],
+        prompt: 'Darf ich meine Kannenpflanze im Winter füttern, wenn keine Insekten in der Wohnung sind?'
+      }
+    ];
+
+    let currentTab = 'shortlist';
+    let waterQuizStep = 0;
+    let waterQuizAnswers = {};
+    let repotTutorialOpen = false;
+    let pruneTutorialOpen = false;
+
+    const waterQuizQuestions = [
+      {
+        key: 'topSoil',
+        q: '1. Finger-Test: Wie fühlen sich die obersten 1–2 cm des Substrats an?',
+        options: [
+          { label: '💧 Noch deutlich feucht / kühl', value: 'wet' },
+          { label: '🌤️ Leicht angetrocknet, darunter noch feucht', value: 'slightly_dry' },
+          { label: '🏜️ Komplett trocken & bröselig', value: 'dry' }
+        ]
+      },
+      {
+        key: 'weight',
+        q: '2. Wie schwer fühlt sich der Topf beim kurzen Anheben an?',
+        options: [
+          { label: '🪨 Eher schwer & satt', value: 'heavy' },
+          { label: '⚖️ Mittel – weder ganz schwer noch federleicht', value: 'medium' },
+          { label: '🪶 Auffällig leicht', value: 'light' }
+        ]
+      },
+      {
+        key: 'standingWater',
+        q: '3. Steht aktuell noch Restwasser im Übertopf oder Untersetzer?',
+        options: [
+          { label: '🚫 Nein, alles ist trocken', value: 'none' },
+          { label: '💦 Ja, unten steht noch etwas Wasser', value: 'yes' }
+        ]
+      }
+    ];
+
+    function renderWaterQuizHtml() {
+      if (waterQuizStep < waterQuizQuestions.length) {
+        const current = waterQuizQuestions[waterQuizStep];
+        return `
+          <div class="water-quiz">
+            <div class="wq-top">
+              <span class="wq-badge">💧 Interaktiver Gieß-Check</span>
+              <span class="wq-step">Frage ${waterQuizStep + 1} von ${waterQuizQuestions.length}</span>
+            </div>
+            <div class="wq-question">${current.q}</div>
+            <div class="wq-options">
+              ${current.options.map(opt => `
+                <button class="wq-opt-btn" onclick="answerWaterQuiz('${current.key}', '${opt.value}')">${opt.label}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const { topSoil, weight, standingWater } = waterQuizAnswers;
+      let resClass = 'wq-res-wait';
+      let headline = '⏸️ Noch nicht gießen – 2 bis 3 Tage warten';
+      let advice = 'Deine Kannenpflanze hat aktuell noch genug Feuchtigkeit. Prüfe das Substrat in 2–3 Tagen einfach noch einmal mit dem Finger-Test.';
+
+      if (standingWater === 'yes') {
+        resClass = 'wq-res-wait';
+        headline = '🛑 Nicht gießen – zuerst Restwasser abgießen!';
+        advice = 'Unten steht noch Wasser im Übertopf. Bitte schütte das überschüssige Wasser jetzt weg, damit keine Staunässe entsteht, und warte mit dem nächsten Gießen noch ein paar Tage.';
+      } else if (topSoil === 'dry' || (topSoil === 'slightly_dry' && weight === 'light')) {
+        resClass = 'wq-res-now';
+        headline = '✅ Jetzt gießen! (Mit destilliertem oder Regenwasser)';
+        advice = 'Perfekter Zeitpunkt: Gieße schluckweise von oben mit kalkfreiem Wasser, bis unten ein wenig herausläuft – und schütte überschüssiges Wasser nach ein paar Minuten aus dem Übertopf.';
+      } else if (topSoil === 'slightly_dry' || weight === 'light') {
+        resClass = 'wq-res-soon';
+        headline = '🌤️ Kannst du heute schon leicht gießen (oder morgen)';
+        advice = 'Die obere Schicht trocknet gerade an. Wenn es im Zimmer warm ist oder die Heizung läuft, gieße jetzt direkt mit destilliertem Wasser – sonst reicht es auch morgen.';
+      }
+
+      return `
+        <div class="water-quiz">
+          <div class="wq-top">
+            <span class="wq-badge">💧 Gieß-Check Ergebnis</span>
+            <span class="wq-step">Fertig</span>
+          </div>
+          <div class="wq-result ${resClass}">
+            <h4>${headline}</h4>
+            <p>${advice}</p>
+            <button class="wq-restart" onclick="resetWaterQuiz()">↻ Check neu starten</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerWaterQuiz(key, value) {
+      waterQuizAnswers[key] = value;
+      waterQuizStep++;
+      renderGuide();
+    }
+
+    function resetWaterQuiz() {
+      waterQuizStep = 0;
+      waterQuizAnswers = {};
+      renderGuide();
+    }
+
+    function toggleRepotTutorial() {
+      repotTutorialOpen = !repotTutorialOpen;
+      renderGuide();
+    }
+
+    function togglePruneTutorial() {
+      pruneTutorialOpen = !pruneTutorialOpen;
+      renderGuide();
+    }
+
+    function renderRepotTutorialHtml() {
+      if (!repotTutorialOpen) return '';
+      return `
+        <div class="repot-tutorial-panel">
+          <h4>🌱 Schritt-für-Schritt: Kannenpflanze umtopfen</h4>
+          <ol class="repot-steps">
+            <li><strong>1. Substrat vorbereiten:</strong> Deine Karnivorenerde vorab mit etwas destilliertem Wasser oder Regenwasser leicht anfeuchten, bis sie locker und krümelig ist.</li>
+            <li><strong>2. Alten Topf vorsichtig lösen:</strong> Den Kulturtopf rundherum leicht drücken, die Pflanze behutsam an der Basis herausheben und lose alte Reste sanft abschütteln – die feinen, dunklen Wurzeln dabei nicht abreißen.</li>
+            <li><strong>3. Neuen Topf befüllen:</strong> Einen sauberen Topf mit Abzugslöchern wählen, unten eine lockere Schicht Substrat einfüllen und die Kannenpflanze mittig einsetzen.</li>
+            <li><strong>4. Locker auffüllen:</strong> Rundherum mit Karnivorenerde auffüllen und nur ganz leicht klopfen – nicht fest andrücken, damit Luft an die Wurzeln kommt.</li>
+            <li><strong>5. Angießen & Eingewöhnen:</strong> Mit destilliertem Wasser oder Regenwasser durchgießen, Restwasser im Übertopf abgießen und der Pflanze 2–3 Wochen Ruhe zum Anwachsen geben.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    function renderPruneTutorialHtml() {
+      if (!pruneTutorialOpen) return '';
+      return `
+        <div class="repot-tutorial-panel">
+          <h4>✂️ Schritt-für-Schritt: Kannen &amp; Blätter richtig schneiden</h4>
+          <ol class="repot-steps">
+            <li><strong>1. Sauberes Werkzeug nutzen:</strong> Eine scharfe, saubere Schere (am besten kurz mit Alkohol abgewischt) verwenden, damit keine Keime an die Schnittstelle gelangen.</li>
+            <li><strong>2. Nur das Braune schneiden:</strong> Bei vertrockneten Kannen die Ranke knapp oberhalb der Blattspitze abschneiden. Ist auch ein altes unteres Blatt komplett braun, schneide es nah am Haupttrieb ab – grüne Blattteile aber unbedingt stehen lassen, da sie noch Photosynthese betreiben!</li>
+            <li><strong>3. ✨ Wann es reine Kosmetik ist:</strong> Komplett trockene, papierartige Kannen oder alte gelb-braune unterste Blätter schaden der Pflanze nicht. Du schneidest sie nur ab, damit sie ordentlicher aussieht.</li>
+            <li><strong>4. 🩺 Wann es wirklich wichtig für die Pflanze ist:</strong> Wenn eine überfütterte Kanne von innen fault/schimmelt, Blätter matschig-braun werden oder bei hoher Luftfeuchtigkeit Schimmelsporen an abgestorbenen Teilen entstehen – dann rechtzeitig entfernen, damit sich Fäulnis oder Pilze nicht auf gesunde Triebe ausbreiten.</li>
+          </ol>
+        </div>
+      `;
+    }
+
+    function renderGuide() {
+      const tabsEl = document.getElementById('guide-tabs');
+      tabsEl.innerHTML = categories.map(c => `
+        <button type="button" class="tab-btn guide-tab-btn ${c.id === currentTab ? 'active' : ''}" onclick="selectTab('${c.id}')">${c.tab}</button>
+      `).join('');
+
+      const cat = categories.find(c => c.id === currentTab);
+      const quizBlock = cat.id === 'water' ? renderWaterQuizHtml() : '';
+      const repotBtnHtml = cat.id === 'soil' ? `
+        <button type="button" class="repot-btn" style="margin-top:0.75rem;" onclick="toggleRepotTutorial()">
+          <span>🌱 ${repotTutorialOpen ? 'Umtopf-Tutorial schließen' : 'Umtopf-Tutorial'}</span>
+        </button>
+      ` : '';
+      const pruneBtnHtml = cat.id === 'feeding' ? `
+        <button type="button" class="repot-btn" style="margin-top:0.75rem;" onclick="togglePruneTutorial()">
+          <span>✂️ ${pruneTutorialOpen ? 'Schneide-Tutorial schließen' : 'Schneide-Tutorial'}</span>
+        </button>
+      ` : '';
+      const repotPanelHtml = cat.id === 'soil' ? renderRepotTutorialHtml() : '';
+      const prunePanelHtml = cat.id === 'feeding' ? renderPruneTutorialHtml() : '';
+      document.getElementById('guide-detail').innerHTML = `
+        <div class="detail-box">
+          <div>
+            <h3 class="detail-title">${cat.title}</h3>
+            <p class="detail-sub">${cat.sub}</p>
+          </div>
+          ${quizBlock}
+          <div class="summary-banner">${cat.summary}</div>
+          <div class="dos-donts">
+            <div class="dd-card dd-do">
+              <h4>✅ Do's (Das liebt sie)</h4>
+              <ul>${cat.dos.map(d => `<li>${d}</li>`).join('')}</ul>
+              ${repotBtnHtml}
+              ${pruneBtnHtml}
+            </div>
+            <div class="dd-card dd-dont">
+              <h4>❌ Don'ts (Bitte vermeiden)</h4>
+              <ul>${cat.donts.map(d => `<li>${d}</li>`).join('')}</ul>
+            </div>
+          </div>
+          ${repotPanelHtml}
+          ${prunePanelHtml}
+          <div class="ask-ai-bar">
+            <span>Hast du noch Fragen?</span>
+            <button class="ask-ai-btn" onclick="askAiFromGuide('${cat.prompt.replace(/'/g, "\\'")}')">✨ PlantLLM dazu fragen</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTab(id) {
+      currentTab = id;
+      renderGuide();
+    }
+
+    function askAiFromGuide(question) {
+      showView('llm');
+      sendPrompt(question);
+    }
+
+    function openInspoCategory(tabId) {
+      currentInspoTab = tabId;
+      renderInspo();
+      showView('inspo');
+    }
+
+    // --- INSPIRATIONEN DATA ---
+    const macrameFallbackSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f2f4f2"/>
+            <stop offset="100%" stop-color="#e3e8e4"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" fill="url(#wall)"/>
+        <path d="M180,22 Q380,58 560,24 T790,34" fill="none" stroke="#7c5c43" stroke-width="16" stroke-linecap="round"/>
+        <path d="M180,22 Q380,58 560,24 T790,34" fill="none" stroke="#9c785b" stroke-width="6" stroke-linecap="round"/>
+        <g stroke="#b8a996" stroke-width="2.5" fill="none">
+          <circle cx="240" cy="48" r="10" stroke="#d4af37" stroke-width="3"/>
+          <line x1="240" y1="58" x2="205" y2="175"/><line x1="240" y1="58" x2="275" y2="175"/>
+          <line x1="240" y1="58" x2="225" y2="175"/><line x1="240" y1="58" x2="255" y2="175"/>
+          <circle cx="420" cy="52" r="10" stroke="#d4af37" stroke-width="3"/>
+          <line x1="420" y1="62" x2="385" y2="155"/><line x1="420" y1="62" x2="455" y2="155"/>
+          <circle cx="600" cy="36" r="10" stroke="#d4af37" stroke-width="3"/>
+          <line x1="600" y1="46" x2="560" y2="195"/><line x1="600" y1="46" x2="640" y2="195"/>
+        </g>
+        <g fill="#2d6a4f">
+          <path d="M240,175 Q185,120 155,155 Q205,155 240,175Z"/>
+          <path d="M240,175 Q295,115 325,150 Q275,152 240,175Z"/>
+          <path d="M240,175 Q210,105 240,95 Q265,110 240,175Z"/>
+          <path d="M420,155 L408,82 L420,155 L425,75 L435,155 L444,92 L448,155 Z" fill="#40916c"/>
+          <path d="M600,195 Q540,155 510,195 Q565,190 600,195Z"/>
+          <path d="M600,195 Q660,150 695,190 Q640,188 600,195Z"/>
+        </g>
+        <rect x="202" y="175" width="76" height="68" rx="10" fill="#2b2d2f"/>
+        <rect x="384" y="155" width="72" height="66" rx="10" fill="#f8f9fa"/>
+        <rect x="556" y="195" width="88" height="76" rx="12" fill="#232527"/>
+        <path d="M202,190 L240,225 L278,190 M384,170 L420,205 L456,170 M556,212 L600,250 L644,212" fill="none" stroke="#d6ccc2" stroke-width="2.5"/>
+      </svg>
+    `);
+
+    const potsInspoSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+        <defs>
+          <linearGradient id="brightWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f7f9f7"/>
+            <stop offset="100%" stop-color="#e9eeea"/>
+          </linearGradient>
+          <linearGradient id="oakShelf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#dec3a1"/>
+            <stop offset="100%" stop-color="#c6a57e"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" fill="url(#brightWall)"/>
+        <!-- Soft sunlit shadow -->
+        <polygon points="0,0 320,0 520,360 0,360" fill="#ffffff" opacity="0.45"/>
+        <!-- Wooden Shelf -->
+        <rect x="70" y="286" width="660" height="18" rx="5" fill="url(#oakShelf)"/>
+        <rect x="110" y="304" width="14" height="26" rx="3" fill="#b3926d"/>
+        <rect x="676" y="304" width="14" height="26" rx="3" fill="#b3926d"/>
+
+        <!-- Pot 1: Ribbed Cream Ceramic with Pilea/Round Leaves -->
+        <g>
+          <line x1="190" y1="192" x2="165" y2="132" stroke="#3b7a57" stroke-width="3"/>
+          <line x1="190" y1="192" x2="195" y2="112" stroke="#3b7a57" stroke-width="3"/>
+          <line x1="190" y1="192" x2="225" y2="138" stroke="#3b7a57" stroke-width="3"/>
+          <circle cx="160" cy="126" r="22" fill="#40916c"/>
+          <circle cx="160" cy="126" r="4" fill="#b7e4c7"/>
+          <circle cx="196" cy="105" r="25" fill="#2d6a4f"/>
+          <circle cx="196" cy="105" r="4" fill="#b7e4c7"/>
+          <circle cx="230" cy="134" r="21" fill="#52b788"/>
+          <circle cx="230" cy="134" r="4" fill="#d8f3dc"/>
+          <rect x="142" y="188" width="96" height="98" rx="14" fill="#fcfbf7" stroke="#e2dfd7" stroke-width="2"/>
+          <g stroke="#e6e2d8" stroke-width="2.5">
+            <line x1="158" y1="194" x2="158" y2="280"/><line x1="174" y1="194" x2="174" y2="280"/>
+            <line x1="190" y1="194" x2="190" y2="280"/><line x1="206" y1="194" x2="206" y2="280"/>
+            <line x1="222" y1="194" x2="222" y2="280"/>
+          </g>
+        </g>
+
+        <!-- Pot 2: Pastel Sage Glazed Ceramic with Nepenthes Pitchers -->
+        <g>
+          <path d="M400,168 Q345,105 310,128 Q355,148 400,168Z" fill="#2d6a4f"/>
+          <path d="M400,168 Q455,102 492,126 Q445,148 400,168Z" fill="#40916c"/>
+          <path d="M400,168 Q385,88 405,78 Q422,95 400,168Z" fill="#52b788"/>
+          <!-- Hanging Tendril & Pitcher -->
+          <path d="M312,128 Q292,162 304,205" fill="none" stroke="#52b788" stroke-width="2.5"/>
+          <path d="M295,205 Q292,238 304,244 Q316,238 313,205 Z" fill="#c96b59"/>
+          <ellipse cx="304" cy="205" rx="9" ry="3.5" fill="#e08e79"/>
+          <path d="M490,126 Q510,158 498,198" fill="none" stroke="#52b788" stroke-width="2.5"/>
+          <path d="M490,198 Q487,228 498,234 Q509,228 506,198 Z" fill="#b55d4c"/>
+          <ellipse cx="498" cy="198" rx="8" ry="3" fill="#d98270"/>
+          <!-- Sage Glazed Pot -->
+          <path d="M342,166 L458,166 L446,286 L354,286 Z" fill="#a3c4b1"/>
+          <path d="M342,166 L458,166 L455,196 L345,196 Z" fill="#8fb39e"/>
+          <ellipse cx="400" cy="286" rx="46" ry="4" fill="#83a692"/>
+        </g>
+
+        <!-- Pot 3: Woven Seagrass Basket with Upright Leafy Plant -->
+        <g>
+          <path d="M610,196 Q575,135 588,108 Q606,142 610,196Z" fill="#1b4332"/>
+          <path d="M610,196 Q612,118 625,95 Q632,135 610,196Z" fill="#2d6a4f"/>
+          <path d="M610,196 Q646,132 658,114 Q644,152 610,196Z" fill="#40916c"/>
+          <path d="M558,194 Q550,248 568,286 L652,286 Q670,248 662,194 Z" fill="#d4b483"/>
+          <path d="M560,216 Q610,226 660,216 M562,240 Q610,250 658,240 M566,264 Q610,274 654,264" fill="none" stroke="#b5925e" stroke-width="3"/>
+          <path d="M585,194 L585,286 M610,194 L610,286 M635,194 L635,286" stroke="#c2a06c" stroke-width="2" opacity="0.6"/>
+        </g>
+      </svg>
+    `);
+
+    const oasesInspoSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+        <defs>
+          <linearGradient id="sunWall" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f8faf8"/>
+            <stop offset="100%" stop-color="#e5ece7"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" fill="url(#sunWall)"/>
+        <!-- Bright Window Frame on Left -->
+        <rect x="45" y="24" width="230" height="290" rx="8" fill="#ffffff" stroke="#d8e0da" stroke-width="4"/>
+        <line x1="160" y1="24" x2="160" y2="314" stroke="#d8e0da" stroke-width="4"/>
+        <line x1="45" y1="168" x2="275" y2="168" stroke="#d8e0da" stroke-width="4"/>
+        <!-- Soft Sunlight Beam -->
+        <polygon points="275,24 620,330 275,330" fill="#ffffff" opacity="0.55"/>
+
+        <!-- Hanging Nepenthes in Window -->
+        <line x1="160" y1="24" x2="160" y2="62" stroke="#b59e84" stroke-width="2.5"/>
+        <path d="M160,62 L134,125 M160,62 L186,125" stroke="#c7b299" stroke-width="2"/>
+        <path d="M160,122 Q122,92 104,112 Q132,122 160,122Z" fill="#2d6a4f"/>
+        <path d="M160,122 Q198,90 218,110 Q188,122 160,122Z" fill="#40916c"/>
+        <path d="M106,112 Q96,138 104,162" fill="none" stroke="#52b788" stroke-width="2"/>
+        <path d="M98,162 Q96,184 104,188 Q112,184 110,162 Z" fill="#c96b59"/>
+        <rect x="132" y="122" width="56" height="46" rx="9" fill="#fcfbf7" stroke="#dcd9d0" stroke-width="2"/>
+
+        <!-- Tall Plant Stand (Mid Level) with Monstera -->
+        <line x1="362" y1="220" x2="352" y2="326" stroke="#8c6d4f" stroke-width="5" stroke-linecap="round"/>
+        <line x1="438" y1="220" x2="448" y2="326" stroke="#8c6d4f" stroke-width="5" stroke-linecap="round"/>
+        <line x1="357" y1="268" x2="443" y2="268" stroke="#8c6d4f" stroke-width="4"/>
+        <!-- Monstera Leaves -->
+        <path d="M400,152 Q350,82 325,112 Q342,148 400,152Z" fill="#1b4332"/>
+        <path d="M400,152 Q405,65 432,75 Q442,115 400,152Z" fill="#2d6a4f"/>
+        <path d="M400,152 Q458,95 478,125 Q450,152 400,152Z" fill="#40916c"/>
+        <rect x="358" y="150" width="84" height="74" rx="12" fill="#e9edc9" stroke="#ccd5ae" stroke-width="2"/>
+
+        <!-- Low Wooden Stool & Book Stack with Small Succulent + Trailing Pothos -->
+        <rect x="520" y="256" width="190" height="14" rx="4" fill="#d4b483"/>
+        <line x1="542" y1="270" x2="536" y2="326" stroke="#b5925e" stroke-width="5" stroke-linecap="round"/>
+        <line x1="688" y1="270" x2="694" y2="326" stroke="#b5925e" stroke-width="5" stroke-linecap="round"/>
+        <!-- Book Stack -->
+        <rect x="542" y="242" width="76" height="14" rx="2" fill="#f4f1ea" stroke="#d6d1c4"/>
+        <rect x="548" y="229" width="66" height="13" rx="2" fill="#ccd5ae"/>
+        <!-- Mini Succulent on Books -->
+        <ellipse cx="581" cy="182" rx="18" ry="12" fill="#52b788"/>
+        <ellipse cx="570" cy="186" rx="14" ry="9" fill="#74c69d"/>
+        <ellipse cx="592" cy="186" rx="14" ry="9" fill="#40916c"/>
+        <rect x="561" y="188" width="40" height="41" rx="8" fill="#ffffff" stroke="#e0ddd5" stroke-width="2"/>
+
+        <!-- Trailing Plant on Right of Stool -->
+        <path d="M662,202 Q695,215 708,265 Q714,295 702,315" fill="none" stroke="#40916c" stroke-width="3"/>
+        <circle cx="696" cy="232" r="8" fill="#52b788"/>
+        <circle cx="708" cy="264" r="9" fill="#2d6a4f"/>
+        <circle cx="703" cy="296" r="8" fill="#52b788"/>
+        <path d="M662,202 Q635,165 655,155 Q672,175 662,202Z" fill="#2d6a4f"/>
+        <rect x="636" y="200" width="52" height="56" rx="10" fill="#a3c4b1"/>
+
+        <!-- Floor Line -->
+        <line x1="35" y1="326" x2="765" y2="326" stroke="#cfd8d1" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    `);
+
+    const toolsInspoSvg = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360">
+        <defs>
+          <linearGradient id="tableTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f6f7f5"/>
+            <stop offset="100%" stop-color="#e8ece8"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="360" fill="url(#tableTop)"/>
+        <!-- Wooden Tray -->
+        <rect x="135" y="268" width="530" height="22" rx="8" fill="#dec3a1"/>
+        <rect x="150" y="290" width="500" height="8" rx="4" fill="#c2a178"/>
+
+        <!-- Decorative Monstera Leaf Accent Behind Left -->
+        <path d="M165,268 Q105,185 135,135 Q175,175 165,268Z" fill="#52b788" opacity="0.85"/>
+        <path d="M175,268 Q145,155 185,118 Q208,172 175,268Z" fill="#2d6a4f" opacity="0.9"/>
+
+        <!-- 1. Ribbed Green/Amber Glass Mister Bottle -->
+        <g>
+          <!-- Glass Body -->
+          <path d="M235,154 L275,154 L296,205 L296,268 L214,268 L214,205 Z" fill="#40916c" opacity="0.88"/>
+          <!-- Facet Highlights -->
+          <polygon points="255,154 275,154 296,205 255,235" fill="#74c69d" opacity="0.45"/>
+          <polygon points="214,205 255,235 214,268" fill="#1b4332" opacity="0.28"/>
+          <!-- Neck & Trigger Nozzle -->
+          <rect x="242" y="132" width="26" height="22" rx="3" fill="#2b2d2f"/>
+          <path d="M226,118 L286,118 L294,132 L236,132 Z" fill="#1f2123"/>
+          <path d="M236,132 L214,162 L223,167 L244,136 Z" fill="#2b2d2f"/>
+          <rect x="292" y="120" width="10" height="10" rx="2" fill="#d4af37"/>
+        </g>
+
+        <!-- 2. Sleek Brass Watering Can -->
+        <g>
+          <!-- Long Narrow Spout -->
+          <path d="M448,242 L515,156 L522,161 L456,254 Z" fill="#d4af37"/>
+          <!-- Curved Handle -->
+          <path d="M376,178 Q336,178 336,216 Q336,252 376,252" fill="none" stroke="#c59b27" stroke-width="7" stroke-linecap="round"/>
+          <!-- Body -->
+          <rect x="372" y="166" width="84" height="102" rx="14" fill="#e2be4b"/>
+          <rect x="372" y="166" width="26" height="102" rx="10" fill="#edd06b" opacity="0.55"/>
+          <ellipse cx="414" cy="166" rx="42" ry="6" fill="#c59b27"/>
+        </g>
+
+        <!-- 3. Digital Hygrometer & Soft Wooden Brush -->
+        <g>
+          <!-- Hygrometer Stand -->
+          <rect x="546" y="198" width="68" height="70" rx="12" fill="#ffffff" stroke="#d5dbd6" stroke-width="2.5"/>
+          <rect x="556" y="208" width="48" height="32" rx="6" fill="#edf6f0"/>
+          <text x="580" y="229" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1b4332" text-anchor="middle">62%</text>
+          <text x="580" y="255" font-family="sans-serif" font-size="10" fill="#52796f" text-anchor="middle">21.5°C</text>
+
+          <!-- Wooden Leaf Dusting Brush -->
+          <rect x="632" y="182" width="10" height="86" rx="5" fill="#c6a57e"/>
+          <path d="M625,156 L649,156 L645,184 L629,184 Z" fill="#f4efe6" stroke="#dcd5c7" stroke-width="1.5"/>
+        </g>
+      </svg>
+    `);
+
+    const inspoCategories = [
+      {
+        id: 'hanging',
+        tab: '🪢 Befestigung & Lage',
+        title: 'Befestigung & Lage der Pflanzen',
+        sub: 'Schwebende Ideen, Regale & Lieblingsplätze',
+        image: 'image_b32e95.jpg',
+        fallbackImage: macrameFallbackSvg,
+        imageCaption: 'Makramee-Blumenampeln an einem Naturast mit S-Haken – ideal für Hängepflanzen & Kannenpflanzen',
+        summary: 'Ob frei hängend im Licht, entspannt auf einem Regal oder Beistelltisch oder als kleine Gruppe an einem hellen Platz – mit Höhe, Abstand und Bewegung im Raum wirken Pflanzen gleich lebendiger.',
+        leftTitle: '🌿 Mögliche Ideen',
+        leftItems: [
+          'Deine Pflanzenlampe in passendem Abstand auf die Pflanze ausrichten, wenn mehr Licht gewünscht ist oder die Tage kürzer werden',
+          'Ein Hängekorb ermöglicht es, Ranken und Kannen frei hängen zu lassen, Fläche zu sparen und die Pflanze auf Abstand zu halten',
+          'Für einen stehenden Platz einen hellen Punkt in Fensternähe oder auf einem Regal wählen, wo deine Pflanzenlampe gut Platz findet'
+        ],
+        rightTitle: '💡 Praktische Tipps',
+        rightItems: [
+          'Bei Hängekörben auf stabile Befestigung (Haken/Dübel) und genug Platz zum Gießen oder Abnehmen achten',
+          'Eine hängende Lösung schafft hübsche Höhe – am besten mit dichtem Übertopf oder sicherem Abtropfen, damit nichts auf Möbel tropft',
+          'Auf guten Lichteinfall, Ausrichtung deiner Pflanzenlampe und Schutz vor kalter Zugluft achten'
+        ],
+        prompt: 'Wie kombiniere ich einen hellen Platz, etwas Abstand und meine Pflanzenlampe am besten?'
+      },
+      {
+        id: 'pots',
+        tab: '🏺 Töpfe & Materialien',
+        title: 'Töpfe & Materialien',
+        sub: 'Sanfte Naturtöne, Keramik & spannende Oberflächen',
+        image: potsInspoSvg,
+        fallbackImage: potsInspoSvg,
+        imageCaption: 'Geriffelte Keramik, Pastell-Glasur und Naturfaser-Korb im hellen Material-Mix',
+        summary: 'Verschiedene Materialien wie matte Keramik, geriffelte Oberflächen oder geflochtene Körbe lassen das satte Grün der Blätter harmonisch wirken.',
+        leftTitle: '🌿 Mögliche Ideen',
+        leftItems: [
+          'Cremeweiß, Salbeigrün und Naturfasern harmonisch kombinieren',
+          'Geriffelte Keramik mit ruhigen Oberflächen abwechseln',
+          'Ein zusätzlicher Topf oder Hängekorb ermöglicht später weitere Varianten oder Umtopf-Optionen'
+        ],
+        rightTitle: '💡 Praktische Tipps',
+        rightItems: [
+          'Kulturtopf mit Abzugslöchern im Übertopf lassen, damit überschüssiges Wasser ablaufen kann',
+          'Unglasierte Terrakotta entzieht Feuchtigkeit und gibt Mineralien ab – bei Kannenpflanzen eher vorsichtig einsetzen',
+          'Ein passender Topf oder Korb schafft einen stimmigen Look'
+        ],
+        prompt: 'Welche Töpfe oder Hängetragekörbe könnte ich später ergänzen, wenn ich meine Kannenpflanze erweitern möchte?'
+      },
+      {
+        id: 'corners',
+        tab: '🌱 Grüne Oasen',
+        title: 'Grüne Oasen & Arrangements',
+        sub: 'Kleine Pflanzen-Grüppchen für gemütliche Ecken',
+        image: oasesInspoSvg,
+        fallbackImage: oasesInspoSvg,
+        imageCaption: 'Verschiedene Höhen am hellen Fenster: hängende Kannenpflanze, Monstera und kleine Sukkulenten',
+        summary: 'Mit deiner Pflanzenlampe und anderen Pflanzen lässt sich auch abseits der direkten Fensterkante eine gemütliche Ecke gestalten.',
+        leftTitle: '🌿 Mögliche Ideen',
+        leftItems: [
+          'Deine Pflanzenlampe so ausrichten, dass sie die Kannenpflanze in etwas Abstand gut unterstützt',
+          'Andere Zimmerpflanzen in der Nähe platzieren und mit deiner Sprühflasche für ein angenehmes Umfeld sorgen',
+          'Weitere Töpfe oder ein Hängekorb ermöglichen unterschiedliche Höhen im Raum'
+        ],
+        rightTitle: '💡 Praktische Tipps',
+        rightItems: [
+          'Pflanzengruppen schaffen ein angenehmes Raumgefühl – besonders wenn die Heizung läuft',
+          'Abstand zu voll aufgedrehten Heizkörpern halten, damit Kannen nicht austrocknen',
+          'Nach dem Umstellen 2–3 Wochen Geduld für die Eingewöhnung haben'
+        ],
+        prompt: 'Wie richte ich eine grüne Ecke mit etwas Abstand und meiner Pflanzenlampe gut ein?'
+      },
+      {
+        id: 'tools',
+        tab: '💦 Pflege-Helfer',
+        title: 'Schöne Pflege-Helfer',
+        sub: 'Praktische Begleiter, die man gerne stehen lässt',
+        image: toolsInspoSvg,
+        fallbackImage: toolsInspoSvg,
+        imageCaption: null,
+        summary: 'Mit deiner Pflanzenlampe, deiner Sprühflasche, deinem Thermo-/Hygrometer und deiner Karnivorenerde hast du schon praktische Helfer zur Hand.',
+        leftTitle: null,
+        leftItems: [],
+        rightTitle: '💡 Praktische Tipps',
+        rightItems: [
+          'Deine Pflanzenlampe hilft besonders am Nordfenster und bei etwas Abstand nächtliche Ruhephase achten',
+          'Bei deiner Sprühflasche feinen Nebel statt hartem Strahl einstellen und möglichst destil. Wasser oder Regenwasser nehmen',
+          'Dein Thermo-/Hygrometer hilft beim Einschätzen: Gut sind ca. 40–60 % Luftfeuchtigkeit (Kannenpflanzen mögen oft 50–70 %). Unter ca. 35–40 % wird es zu trocken, über ca. 60–65 % droht bei wenig Lüftung oder kalten Außenwänden leichter Schimmel',
+          'Deine Karnivorenerde ist für fleischfressende Pflanzen gedacht.'
+        ],
+        prompt: 'Wie nutze ich meine Pflanzenlampe, meine Sprühflasche, mein Thermo-/Hygrometer und meine Karnivorenerde im Alltag am besten?'
+      }
+    ];
+
+    const waterToolPlants = [
+      {
+        id: 'nepenthes',
+        label: '🪴 Kannenpflanze',
+        name: 'Kannenpflanze (Nepenthes)',
+        waterChoice: 'Destilliertes Wasser oder Regenwasser (kalkfrei)',
+        detail: 'Sie braucht zwingend kalk- und mineralarmes Wasser. Normales Leitungswasser oder Dünger schaden den Wurzeln und bremsen die Kannenbildung.'
+      },
+      {
+        id: 'pilea',
+        label: '🪙 Chin. Geldbaum',
+        name: 'Chinesischer Geldbaum (Pilea peperomioides)',
+        waterChoice: 'Abgestandenes Leitungswasser oder weiches Leitungswasser',
+        detail: 'Am besten über Nacht abgestandenes Leitungswasser nutzen, damit es Zimmertemperatur hat und Chlor verfliegt. Bei sehr hartem Kalkwasser lohnt sich ab und zu weicheres/gemischtes Wasser.'
+      },
+      {
+        id: 'monstera',
+        label: '🌿 Monstera deliciosa',
+        name: 'Monstera deliciosa',
+        waterChoice: 'Abgestandenes Leitungswasser (bei normalem Kalkgehalt) oder Regenwasser',
+        detail: 'Zimmertemperiertes, abgestandenes Leitungswasser passt meistens gut. Bei starkem Kalk im Leitungswasser sind Regenwasser oder weicheres Wasser schonender für die Wurzeln.'
+      },
+      {
+        id: 'pinkprincess',
+        label: '🩷 Philodendron Pink Princess',
+        name: 'Philodendron Pink Princess',
+        waterChoice: 'Abgestandenes Leitungswasser oder weiches Wasser / Regenwasser',
+        detail: 'Liebt zimmertemperiertes, möglichst weiches Wasser ohne harte Kalkablagerungen – so bleiben die feinen Wurzeln und die rosa-grünen Blätter gesund.'
+      }
+    ];
+
+    let currentInspoTab = 'hanging';
+    let selectedWaterPlantId = 'nepenthes';
+    let waterToolOpen = false;
+
+    function selectWaterPlant(plantId) {
+      selectedWaterPlantId = plantId;
+      renderInspo();
+    }
+
+    function toggleWaterTool() {
+      waterToolOpen = !waterToolOpen;
+      renderInspo();
+    }
+
+    function renderWaterToolHtml() {
+      if (!waterToolOpen) return '';
+      const activePlant = waterToolPlants.find(p => p.id === selectedWaterPlantId) || waterToolPlants[0];
+
+      return `
+        <div class="water-tool-panel">
+          <div>
+            <span class="wt-header-label">🌿 Auswählen aus deinen Pflanzen</span>
+            <div class="wt-plant-row">
+              ${waterToolPlants.map(p => `
+                <button type="button" class="wt-plant-btn ${p.id === activePlant.id ? 'active' : ''}" onclick="selectWaterPlant('${p.id}')">${p.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="wt-plant-result">
+            <div><strong>${activePlant.name}</strong> → <strong>${activePlant.waterChoice}</strong></div>
+            <p style="margin-top:0.35rem;">${activePlant.detail}</p>
+          </div>
+
+          <div class="wt-types-banner">
+            <span class="wt-header-label" style="margin-bottom:0;">💧 Die verschiedenen Wassertypen</span>
+            <div class="wt-types-list">
+              <div class="wt-type-item">
+                <strong>Destilliertes Wasser / Regenwasser</strong>
+                Komplett ohne Kalk und Mineralien – ideal für empfindliche Pflanzen wie die Kannenpflanze (und gut zum kalkfreien Einsprühen).
+              </div>
+              <div class="wt-type-item">
+                <strong>Abgestandenes Leitungswasser</strong>
+                Über Nacht offen stehen lassen: Gleicht die Temperatur an und mindert Chlor, ersetzt aber keinen Kalkfilter.
+              </div>
+              <div class="wt-type-item">
+                <strong>Normales Hahnwasser</strong>
+                Passt meist für robuste Grünpflanzen, sofern der Kalkgehalt im Wasser nicht zu hoch ist.
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspo() {
+      const tabsEl = document.getElementById('inspo-tabs');
+      tabsEl.innerHTML = inspoCategories.map(c => `
+        <button class="tab-btn ${c.id === currentInspoTab ? 'active' : ''}" onclick="selectInspoTab('${c.id}')">${c.tab}</button>
+      `).join('');
+
+      const item = inspoCategories.find(c => c.id === currentInspoTab);
+      const fallbackSrc = item.fallbackImage || macrameFallbackSvg;
+      const captionHtml = item.imageCaption ? `<p class="inspo-caption">${item.imageCaption}</p>` : '';
+      const imageBlock = item.image ? `
+        <div class="inspo-img-frame">
+          <img class="inspo-hero-img" src="${item.image}" alt="${item.title}" onerror="this.onerror=null;this.src='${fallbackSrc}'" />
+          ${captionHtml}
+        </div>
+      ` : '';
+
+      const waterToolBlock = item.id === 'tools' ? renderWaterToolHtml() : '';
+      const waterTriggerHtml = item.id === 'tools' ? `
+        <button type="button" class="wt-toggle-trigger" onclick="toggleWaterTool()">
+          <span>💧 ${waterToolOpen ? 'Verschiedene Wassertypen für verschiedene Pflanzen ausblenden' : 'Verschiedene Wassertypen für verschiedene Pflanzen'}</span>
+        </button>
+      ` : '';
+      const hasLeft = Boolean(item.leftTitle && Array.isArray(item.leftItems) && item.leftItems.length > 0);
+      const cardsHtml = hasLeft ? `
+        <div class="dos-donts">
+          <div class="dd-card dd-do">
+            <h4>${item.leftTitle}</h4>
+            <ul>${item.leftItems.map(d => `<li>${d}</li>`).join('')}</ul>
+          </div>
+          <div class="dd-card dd-do">
+            <h4>${item.rightTitle}</h4>
+            <ul>${item.rightItems.map(d => `<li>${d}</li>`).join('')}</ul>
+          </div>
+        </div>
+      ` : `
+        <div class="dd-card dd-do">
+          <h4>${item.rightTitle}</h4>
+          <ul>${item.rightItems.map(d => `<li>${d}</li>`).join('')}</ul>
+          ${waterTriggerHtml}
+        </div>
+      `;
+
+      document.getElementById('inspo-detail').innerHTML = `
+        <div class="detail-box">
+          <div>
+            <h3 class="detail-title">${item.title}</h3>
+            <p class="detail-sub">${item.sub}</p>
+          </div>
+          ${imageBlock}
+          <div class="summary-banner">${item.summary}</div>
+          ${cardsHtml}
+          ${waterToolBlock}
+          <div class="ask-ai-bar">
+            <span>Hast du noch Fragen?</span>
+            <button class="ask-ai-btn" onclick="askAiFromGuide('${item.prompt.replace(/'/g, "\\'")}')">✨ PlantLLM dazu fragen</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectInspoTab(id) {
+      currentInspoTab = id;
+      renderInspo();
+    }
+
+    // --- PLANTLLM (GEMINI API) ---
+    let history = [];
+    let busy = false;
+    const SYSTEM_INSTRUCTION = 'Du bist PlantLLM, der freundliche botanische KI-Assistent auf "Johannas green thumb". Beantworte jede Frage zu Johannas Pflanzen – insbesondere Kannenpflanze (Nepenthes x ventrata), Chinesischer Geldbaum (Pilea peperomioides), Monstera deliciosa und Philodendron Pink Princess – sowie allgemeinen Zimmerpflanzen auf Deutsch: praxisnah, einsteigerfreundlich, herzlich und übersichtlich mit kurzen Absätzen und Aufzählungspunkten. Berücksichtige dabei den Kontext des Zimmers: Es gibt ein Nordfenster mit einer reflektierenden weißen Außenwand davor (was diffuses Licht etwas aufhellt, aber kein direktes Sonnenlicht ersetzt), und die Kannenpflanze steht eher etwas weiter weg vom Fenster. Folgende Dinge sind bereits vorhanden: "deine Pflanzenlampe", "deine Sprühflasche", "dein Thermo-/Hygrometer" und "deine Karnivorenerde". Hängekörbe oder zusätzliche Töpfe sind optionale Ideen – beschreibe dezent, was sie ermöglichen oder schaffen (z. B. Platz sparen, hängende Optik, andere Höhen oder Umtopf-Optionen) und worauf man achten sollte (stabile Aufhängung, genug Platz zum Gießen/Hantieren, kein Tropfen auf Möbel, Licht/Abstand zum Nordfenster und deiner Pflanzenlampe). Formuliere vorhandene Sachen immer natürlich und unspezifisch (z. B. "deine Pflanzenlampe" ohne Modell-/Markennamen, Literzahlen, Watt-/Linsen-/Timer-Details, Stückzahlen oder Milliliterangaben).';
+
+    function formatText(raw) {
+      const safe = raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return safe
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function addBubble(role, html) {
+      const box = document.getElementById('chat-box');
+      const div = document.createElement('div');
+      div.className = 'msg ' + (role === 'user' ? 'msg-user' : 'msg-bot');
+      div.innerHTML = html;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function queryGemini(userText) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      history.push({ role: 'user', parts: [{ text: userText }] });
+      const payload = {
+        contents: history,
+        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!answer) throw new Error('Empty response');
+          history.push({ role: 'model', parts: [{ text: answer }] });
+          return answer;
+        } catch (e) {
+          if (i < delays.length) {
+            await new Promise(r => setTimeout(r, delays[i]));
+          } else {
+            history.pop();
+            return 'Entschuldige, die Verbindung zu PlantLLM war kurz unterbrochen. Bitte versuche es gleich noch einmal! 🌱';
+          }
+        }
+      }
+    }
+
+    async function sendPrompt(text) {
+      const clean = text.trim();
+      if (!clean || busy) return;
+      busy = true;
+
+      const input = document.getElementById('chat-input');
+      const btn = document.getElementById('send-btn');
+      input.value = '';
+      btn.disabled = true;
+
+      addBubble('user', formatText(clean));
+      const thinking = addBubble('bot', '🌱 <em>PlantLLM denkt nach...</em>');
+
+      const reply = await queryGemini(clean);
+      thinking.innerHTML = formatText(reply);
+
+      busy = false;
+      btn.disabled = false;
+      input.focus();
+    }
+
+    function handleForm(e) {
+      e.preventDefault();
+      sendPrompt(document.getElementById('chat-input').value);
+    }
+
+    function resetChat() {
+      history = [];
+      document.getElementById('chat-box').innerHTML = `
+        <div class="msg msg-bot">
+          Chat zurückgesetzt! 🌿 Wähle oben eine deiner Pflanzen aus oder stell mir deine nächste Frage!
+        </div>
+      `;
+    }
+
+    // --- INIT ---
+    renderGuide();
+    renderInspo();
+    updateGiftButtonVisibility();
+    runSplash();
+  </script>
+</body>
+</html>
